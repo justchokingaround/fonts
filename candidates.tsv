@@ -1,0 +1,53 @@
+# Candidate fonts for curation: `fonts stage` fetches each into staging/<name>/.
+# Columns (TAB separated):
+#   name     staging dir / label (the real family comes from the font files)
+#   role     code | prose | display | fun | icons | cjk
+#   license  SPDX id, or "proprietary" (=> goes to the private repo)
+#   sources  space separated: https URL (zip/tar.gz/ttf/otf), or local:DIR
+#   include  space separated globs on the path inside the archive/DIR
+#   exclude  space separated globs (optional)
+#   rename   family name to write into the files (optional; fixes odd
+#            names like "ComicCodeLigatures")
+#   home     homepage for fonts.tsv (optional; default: the first https source)
+# `~` in local: is $HOME.  Kept fonts move to fonts/ with `fonts promote`.
+Aporetic	code	OFL-1.1	local:/usr/share/fonts/TTF	aporetic-*			https://github.com/protesilaos/aporetic
+Iosevka	code	OFL-1.1	local:/usr/share/fonts/TTF	Iosevka-* IosevkaEtoile-*			https://github.com/be5invis/Iosevka
+Ioskeley Mono	code	OFL-1.1	https://github.com/ahatem/IoskeleyMono/releases/download/v2.2.0/IoskeleyMono.zip	*.ttf	*nhinted*
+Zenbones Mono	code	OFL-1.1	https://github.com/zenbones-theme/zenbones-mono/releases/download/v2.500/Zenbones-Mono-TTF.zip	*.ttf
+Lyth Mono	code	OFL-1.1	https://github.com/why-trv/LythMono/releases/download/v0.10.0/LythMono.zip	*.ttf *.otf	*nhinted* *OTF/* *WOFF*
+Nordwand Mono	code	MIT	https://github.com/tywr/Nordwand-Mono/releases/download/1.5.3/NordwandMono-TTF.zip	*.ttf
+Recursive	code	OFL-1.1	https://github.com/arrowtype/recursive/releases/download/v1.085/ArrowType-Recursive-1.085.zip	*Recursive_Code/RecMonoLinear/*.ttf *Recursive_Code/RecMonoCasual/*.ttf *Recursive_Code/RecMonoDuotone/*.ttf
+Comic Mono	code	MIT	https://raw.githubusercontent.com/dtinth/comic-mono-font/master/ComicMono.ttf https://raw.githubusercontent.com/dtinth/comic-mono-font/master/ComicMono-Bold.ttf	*.ttf
+Comic Shanns Mono	code	MIT	https://github.com/jesusmgg/comic-shanns-mono/releases/download/v1.3.0/comic-shanns-mono-v1.3.0.zip	*.ttf *.otf	*Nerd*
+0xProto	code	OFL-1.1	https://github.com/0xType/0xProto/releases/download/2.502/0xProto_2_502.zip	*.ttf	*ZxProto* *-NL.ttf
+Lilex	code	OFL-1.1	https://github.com/mishamyrt/Lilex/releases/download/2.630/Lilex.zip	*.ttf	*\[*
+Monaspace	code	OFL-1.1	https://github.com/githubnext/monaspace/releases/download/v1.400/monaspace-static-v1.400.zip	*.otf
+Martian Mono	code	OFL-1.1	https://github.com/evilmartians/mono/releases/download/v1.1.0/martian-mono-1.1.0-ttf.zip	*.ttf
+Cascadia Code	code	OFL-1.1	https://github.com/microsoft/cascadia-code/releases/download/v2407.24/CascadiaCode-2407.24.zip	ttf/static/CascadiaCode-* ttf/static/CascadiaMono-*	*PL-* *NF-*
+Departure Mono	code	OFL-1.1	https://github.com/rektdeckard/departure-mono/releases/download/v1.500/DepartureMono-1.500.zip	*.otf
+Commit Mono	code	OFL-1.1	https://github.com/eigilnikolajsen/commit-mono/releases/download/v1.143/CommitMono-1.143.zip	*.otf	*VF*	Commit Mono
+JetBrains Mono	code	OFL-1.1	https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip	fonts/ttf/*.ttf	fonts/ttf/JetBrainsMonoNL*
+IBM Plex Mono	code	OFL-1.1	https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Italic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Medium.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-MediumItalic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-SemiBold.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-SemiBoldItalic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Bold.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-BoldItalic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Light.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-LightItalic.ttf	*.ttf
+DM Mono	code	OFL-1.1	https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-Italic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-Medium.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-MediumItalic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-Light.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-LightItalic.ttf	*.ttf
+Fira Code	code	OFL-1.1	https://raw.githubusercontent.com/google/fonts/main/ofl/firacode/FiraCode%5Bwght%5D.ttf	*.ttf
+Roboto Mono	code	Apache-2.0	local:/usr/share/fonts/TTF	RobotoMono*			https://fonts.google.com/specimen/Roboto+Mono
+Hermit	code	OFL-1.1	https://pcaro.es/d/otf-hermit-2.0.tar.gz	*.otf
+Share Tech Mono	display	OFL-1.1	local:~/.local/share/fonts	ShareTechMono-*			https://fonts.google.com/specimen/Share+Tech+Mono
+Tiny5 Mono	display	OFL-1.1	https://raw.githubusercontent.com/Gissio/font_Tiny5Mono/HEAD/fonts/otf/Tiny5Mono-Regular.otf https://raw.githubusercontent.com/Gissio/font_Tiny5Mono/HEAD/fonts/otf/Tiny5Mono-Bold.otf https://raw.githubusercontent.com/Gissio/font_Tiny5Mono/HEAD/fonts/otf/Tiny5Mono-Italic.otf https://raw.githubusercontent.com/Gissio/font_Tiny5Mono/HEAD/fonts/otf/Tiny5Mono-BoldItalic.otf	*.otf
+Cozette	display	MIT	https://github.com/the-moonwitch/Cozette/releases/download/v.1.30.0/CozetteVector.ttf	*.ttf		Cozette
+Monocraft	fun	OFL-1.1	https://github.com/IdreesInc/Monocraft/releases/download/v4.2.1/Monocraft-ttf.zip	*.ttf	*Black* *Light*
+Press Start 2P	fun	OFL-1.1	https://github.com/codeman38/PressStart2P/releases/download/2.14/PressStart2P-2.14.zip	*.ttf
+TempleOS	fun	unknown	local:~/.local/share/fonts	templeos_font.ttf			https://github.com/rendello/templeos_font
+xkcd Script	fun	CC-BY-NC-3.0	https://github.com/ipython/xkcd-font/releases/download/v2026.2/xkcd-script.ttf	*.ttf
+Shantell Sans	prose	OFL-1.1	https://github.com/arrowtype/shantell-sans/releases/download/1.011/Shantell_Sans_1.011.zip	*Desktop/Static/Shantell_Sans-Normal-*.otf
+Urbanist	prose	OFL-1.1	local:/usr/share/fonts/otf-urbanist	*.otf			https://github.com/coreyhu/Urbanist
+Illusion	cjk	Apache-2.0	https://github.com/tomonic-x/Illusion/releases/download/v0.2.5/Illusion-0.2.5.zip	*.ttc *.ttf
+Symbols Nerd Font Mono	icons	MIT	local:~/.local/share/fonts	NFM.ttf			https://github.com/ryanoasis/nerd-fonts
+Comic Code	code	proprietary	local:~/.local/share/fonts	ComicCodeLigatures-*		Comic Code	https://tosche.net/fonts/comic-code
+SF Mono	code	proprietary	local:~/.local/share/fonts	LigaSFMonoNerdFont-*		SF Mono	https://github.com/shaunsingh/SFMono-Nerd-Font-Ligaturized
+NK57 Monospace	code	proprietary	local:~/.local/share/fonts	NK57*			https://typodermicfonts.com/nk57-monospace/
+Code Saver	code	proprietary	local:~/.local/share/fonts	CodeSaver-*
+Blender Pro	display	proprietary	local:~/.local/share/fonts/blender-pro	Blender?Pro?*.ttf
+EmScript	display	proprietary	local:~/.local/share/fonts	emscript-*		EmScript
+Google Sans	prose	proprietary	local:~/.local/share/fonts	GoogleSans*			https://fonts.google.com/specimen/Google+Sans
+umeboshi	cjk	proprietary	local:~/.local/share/fonts	umeboshi_.ttf

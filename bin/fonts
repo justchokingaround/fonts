@@ -1,0 +1,310 @@
+#!/usr/bin/env bash
+# fonts -- my font collection: install, share, curate.
+#
+#   fonts install            link/copy fonts/ (+ ~/dev/fonts-private) into the user font dir
+#   fonts uninstall          remove what install put there
+#   fonts list               every family in the collection, with role and license
+#   fonts share FAMILY...    zip families (+ license) to send to someone
+#   fonts status             which collection families fontconfig can see
+#
+# Curating (adding fonts), see README.org:
+#   fonts stage [NAME...]    1. fetch candidates.tsv into staging/, visible as fonts
+#                            2. mark k/x in Emacs: M-x choky-fonts-specimen
+#   fonts promote            3. kept ones -> the repos, staging hidden, collection installed
+#   fonts unstage            stop curating without promoting (hide staging/)
+#
+# Works with the bash 3.2 on macOS (no associative arrays, no mapfile).
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PRIVATE="${FONTS_PRIVATE:-$(dirname "$ROOT")/fonts-private}"
+STAGING="$ROOT/staging"
+CACHE="$STAGING/.cache"
+SHARE_DIR="${FONTS_SHARE_DIR:-$HOME/Downloads}"
+
+case "$(uname)" in
+  Darwin) FONTDIR="$HOME/Library/Fonts"; MAC=1 ;;
+  *)      FONTDIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"; MAC= ;;
+esac
+
+say()  { printf '\033[1m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[33mwarn:\033[0m %s\n' "$*" >&2; }
+die()  { printf '\033[31merror:\033[0m %s\n' "$*" >&2; exit 1; }
+
+repos() { echo "$ROOT"; [ -d "$PRIVATE/fonts" ] && echo "$PRIVATE"; return 0; }
+
+refresh_cache() { command -v fc-cache >/dev/null && fc-cache -f "$FONTDIR" >/dev/null 2>&1 || true; }
+
+# Rows of a TSV without comments, fields joined by \037 so empty fields survive
+# `read` (a tab IFS would collapse them).
+rows() { grep -v '^#' "$1" | grep -v '^[[:space:]]*$' | tr '\t' '\037'; }
+
+# ------------------------------------------------------------------ install
+
+do_install() {
+  mkdir -p "$FONTDIR"
+  local repo name
+  for repo in $(repos); do
+    name=choky; [ "$repo" = "$PRIVATE" ] && name=choky-private
+    if [ -n "$MAC" ]; then
+      # CoreText does not follow symlinked font dirs reliably: copy.
+      rsync -a --delete "$repo/fonts/" "$FONTDIR/$name/"
+    else
+      ln -sfn "$repo/fonts" "$FONTDIR/$name"
+    fi
+    say "$name -> $FONTDIR/$name ($(ls "$repo/fonts" | wc -l | tr -d ' ') families)"
+  done
+  [ -d "$PRIVATE/fonts" ] || warn "no $PRIVATE: private fonts skipped (gh repo clone justchokingaround/fonts-private $PRIVATE)"
+  refresh_cache
+}
+
+do_uninstall() {
+  rm -rf "$FONTDIR/choky" "$FONTDIR/choky-private" "$FONTDIR/choky-staging"
+  refresh_cache
+  say "removed"
+}
+
+# --------------------------------------------------------------------- list
+
+do_list() {
+  local repo
+  for repo in $(repos); do
+    [ -f "$repo/fonts.tsv" ] || continue
+    rows "$repo/fonts.tsv" | while IFS=$'\037' read -r fam role lic src note; do
+      printf '%-28s %-8s %-14s %s\n' "$fam" "$role" "$lic" "$(basename "$repo")"
+    done
+  done
+}
+
+do_status() {
+  local repo fam
+  for repo in $(repos); do
+    [ -f "$repo/fonts.tsv" ] || continue
+    rows "$repo/fonts.tsv" | while IFS=$'\037' read -r fam _; do
+      if fc-list "$fam" family 2>/dev/null | grep -q .; then
+        printf '  ok       %s\n' "$fam"
+      else
+        printf '  missing  %s\n' "$fam"
+      fi
+    done
+  done
+}
+
+# -------------------------------------------------------------------- share
+
+find_family_dir() {
+  local repo
+  for repo in $(repos); do
+    [ -d "$repo/fonts/$1" ] && { echo "$repo/fonts/$1"; return 0; }
+  done
+  return 1
+}
+
+do_share() {
+  [ $# -gt 0 ] || die "usage: fonts share FAMILY..."
+  mkdir -p "$SHARE_DIR"
+  local fam dir out
+  for fam in "$@"; do
+    dir=$(find_family_dir "$fam") || die "no family '$fam' (see: fonts list)"
+    out="$SHARE_DIR/${fam// /-}.zip"
+    rm -f "$out"
+    (cd "$(dirname "$dir")" && zip -qr "$out" "$fam")
+    echo "$out"
+  done
+}
+
+# -------------------------------------------------------------------- stage
+
+fetch() {  # URL -> path in cache
+  local url=$1 file="$CACHE/$(printf '%s' "$1" | sed 's|[^A-Za-z0-9._-]|_|g')"
+  if [ ! -s "$file" ]; then
+    curl -fsSL --retry 2 -o "$file.part" "$url" </dev/null || { rm -f "$file.part"; return 1; }
+    mv "$file.part" "$file"
+  fi
+  echo "$file"
+}
+
+matches() {  # PATH "INCLUDE GLOBS" "EXCLUDE GLOBS"
+  local p=$1 g ok=
+  set -f
+  for g in $2; do [[ $p == $g ]] && ok=1; done
+  for g in $3; do [[ $p == $g ]] && ok=; done
+  set +f
+  [ -n "$ok" ]
+}
+
+# Copy members of DIR matching the globs flat into DEST; licenses too.
+take() {
+  local dir=$1 dest=$2 inc=$3 exc=$4 rel
+  ( cd "$dir" && find . -type f | sed 's|^\./||' ) | while IFS= read -r rel; do
+    case "$(basename "$rel")" in
+      LICENSE*|License*|license*|OFL*|*-LICENSE*) [ -f "$dest/LICENSE.txt" ] || cp "$dir/$rel" "$dest/LICENSE.txt"; continue ;;
+    esac
+    case "$rel" in *.ttf|*.otf|*.ttc|*.TTF|*.OTF) ;; *) continue ;; esac
+    if matches "$rel" "$inc" "$exc"; then cp "$dir/$rel" "$dest/"; fi
+  done
+  return 0
+}
+
+stage_one() {
+  local name=$1 role=$2 lic=$3 srcs=$4 inc=$5 exc=$6 rename=$7 home=$8
+  local dest="$STAGING/$name" src file tmp n
+  rm -rf "$dest"; mkdir -p "$dest"
+  for src in $srcs; do
+    case "$src" in
+      local:*)
+        src="${src#local:}"; src="${src/#\~/$HOME}"
+        [ -d "$src" ] || { warn "$name: no $src"; continue; }
+        take "$src" "$dest" "$inc" "$exc" ;;
+      *.zip|*.tar.gz|*.tgz)
+        file=$(fetch "$src") || { warn "$name: download failed: $src"; continue; }
+        tmp=$(mktemp -d)
+        case "$src" in
+          *.zip) unzip -qo "$file" -d "$tmp" ;;
+          *)     tar -xzf "$file" -C "$tmp" ;;
+        esac
+        take "$tmp" "$dest" "$inc" "$exc"
+        rm -rf "$tmp" ;;
+      *)
+        file=$(fetch "$src") || { warn "$name: download failed: $src"; continue; }
+        cp "$file" "$dest/$(basename "${src%%\?*}" | sed 's/%5B/[/g; s/%5D/]/g')" ;;
+    esac
+  done
+  if [ -z "$home" ]; then
+    for src in $srcs; do case "$src" in https://*) home=$src; break ;; esac; done
+  fi
+  printf 'role\t%s\nlicense\t%s\nsources\t%s\nrename\t%s\nhome\t%s\n' \
+         "$role" "$lic" "$srcs" "$rename" "$home" > "$dest/.meta"
+  # Fix odd family names now, so the preview shows what gets promoted.
+  if [ -n "$rename" ] && ls "$dest"/*.[ot]t[fc] >/dev/null 2>&1; then
+    OLD_FAMILIES=$(fc-scan --format '%{family[0]}\n' "$dest"/*.[ot]t[fc] | sort -u) \
+      rename_family "$rename" "$dest"/*.[ot]t[fc]
+  fi
+  n=$(ls "$dest" | grep -ciE '\.(ttf|otf|ttc)$' || true)
+  if [ "$n" = 0 ]; then warn "$name: no font files"; else say "$name: $n files"; fi
+}
+
+do_stage() {
+  mkdir -p "$CACHE"
+  local name role lic srcs inc exc rename home want
+  rows "$ROOT/candidates.tsv" | while IFS=$'\037' read -r name role lic srcs inc exc rename home; do
+    if [ $# -gt 0 ]; then
+      want=; for w in "$@"; do [ "$w" = "$name" ] && want=1; done
+      [ -n "$want" ] || continue
+    fi
+    stage_one "$name" "$role" "$lic" "$srcs" "$inc" "${exc:-}" "${rename:-}" "${home:-}"
+  done
+  mkdir -p "$FONTDIR"
+  if [ -n "$MAC" ]; then rsync -a --delete --exclude .cache "$STAGING/" "$FONTDIR/choky-staging/"
+  else ln -sfn "$STAGING" "$FONTDIR/choky-staging"; fi
+  refresh_cache
+  say "staged; preview in Emacs: M-x choky-fonts-specimen"
+}
+
+do_unstage() {
+  rm -rf "$FONTDIR/choky-staging"
+  # Hidden from fontconfig AND from Emacs (which offers staging/'s
+  # candidates while their dirs exist): keep only the download cache.
+  find "$STAGING" -mindepth 1 -maxdepth 1 ! -name .cache -exec rm -rf {} + 2>/dev/null || true
+  refresh_cache
+  say "staging cleared (download cache kept)"
+}
+
+# ------------------------------------------------------------------ promote
+
+meta() { awk -F'\t' -v k="$2" '$1==k {print $2}' "$1/.meta"; }
+
+# Rewrite the family name inside font files (name IDs 1/4/6/16/21 and
+# the unique id), so e.g. "ComicCodeLigatures" reads "Comic Code"
+# everywhere.  Needs fonttools (python-fonttools / pip install fonttools).
+rename_family() {  # NEW FILE...   (old names: one per line in $OLD_FAMILIES)
+  python3 - "$@" <<'PY'
+import os, sys
+from fontTools.ttLib import TTFont
+new, files = sys.argv[1], sys.argv[2:]
+olds = sorted({o for o in os.environ["OLD_FAMILIES"].splitlines() if o and o != new},
+              key=len, reverse=True)
+for f in files:
+    font = TTFont(f)
+    for rec in font["name"].names:
+        if rec.nameID not in (1, 3, 4, 6, 16, 21):
+            continue
+        s = rec.toUnicode()
+        for old in olds:
+            a, b = (old.replace(" ", ""), new.replace(" ", "")) if rec.nameID == 6 else (old, new)
+            if a in s:
+                rec.string = s.replace(a, b)
+                break
+    font.save(f)
+PY
+}
+
+private_license() {
+  case "$1" in proprietary|unknown|CC-BY-NC*) return 0 ;; *) return 1 ;; esac
+}
+
+promote_one() {
+  local name=$1 src="$STAGING/$1" role lic home repo f fam style ext base dest frole
+  [ -d "$src" ] || { warn "$name: not staged"; return; }
+  role=$(meta "$src" role); lic=$(meta "$src" license)
+  home=$(meta "$src" home)
+  if private_license "$lic"; then repo=$PRIVATE; else repo=$ROOT; fi
+  mkdir -p "$repo/fonts"; touch "$repo/fonts.tsv"
+  for f in "$src"/*.[ot]t[fc]; do
+    [ -e "$f" ] || continue
+    fam=$(fc-scan --format '%{family[0]}\n' "$f" | head -1)
+    style=$(fc-scan --format '%{style[0]}\n' "$f" | head -1)
+    ext=${f##*.}
+    base="$(printf '%s' "$fam" | tr -d ' ')-$(printf '%s' "$style" | tr -d ' ')"
+    dest="$repo/fonts/$fam"
+    mkdir -p "$dest"
+    # Same family+style twice (a duplicate file): keep the first.
+    [ -e "$dest/$base.$ext" ] || cp "$f" "$dest/$base.$ext"
+    [ -f "$src/LICENSE.txt" ] && [ ! -f "$dest/LICENSE.txt" ] && cp "$src/LICENSE.txt" "$dest/"
+    if ! cut -f1 "$repo/fonts.tsv" | grep -qxF "$fam"; then
+      # A proportional family in a "code" candidate (Aporetic Sans next
+      # to Aporetic Sans Mono) is a prose font.
+      frole=$role
+      case "$(fc-scan --format '%{spacing}' "$f" 2>/dev/null)" in
+        90|100|110) ;; *) [ "$role" = code ] && frole=prose ;;
+      esac
+      printf '%s\t%s\t%s\t%s\t\n' "$fam" "$frole" "$lic" "$home" >> "$repo/fonts.tsv"
+    fi
+  done
+  say "$name -> $(basename "$repo")"
+}
+
+do_promote() {
+  local picks="$STAGING/picks.tsv" name verdict n=0
+  [ -f "$picks" ] || die "no $picks (mark fonts with k/x in M-x choky-fonts-specimen)"
+  while IFS=$'\t' read -r name verdict; do
+    [ "$verdict" = keep ] || continue
+    promote_one "$name"; n=$((n + 1))
+  done < "$picks"
+  for repo in $(repos); do
+    [ -f "$repo/fonts.tsv" ] && LC_ALL=C sort -f -o "$repo/fonts.tsv" "$repo/fonts.tsv"
+  done
+  # Curation is over: the picks are in the collection now, so hide the
+  # staged candidates (the files and download cache stay for next time)
+  # and install the collection in their place.
+  rm -f "$picks"
+  do_unstage
+  do_install
+  say "$n candidates promoted.  Commit: cd $ROOT && git add fonts fonts.tsv (same in $PRIVATE)"
+}
+
+# ---------------------------------------------------------------------- main
+
+cmd=${1:-}; shift || true
+case "$cmd" in
+  install)   do_install ;;
+  uninstall) do_uninstall ;;
+  list)      do_list ;;
+  status)    do_status ;;
+  share)     do_share "$@" ;;
+  stage)     do_stage "$@" ;;
+  unstage)   do_unstage ;;
+  promote)   do_promote ;;
+  *) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

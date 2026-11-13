@@ -1,0 +1,91 @@
+#+title: fonts
+
+My font collection: only fonts I actually use, the same on every
+machine, under the same names everywhere.
+
+* What's where
+
+- =fonts/<Family>/= :: one directory per family, named exactly as
+  fontconfig, Emacs and CSS name it (so the directory name is what goes
+  into a config). Hinted TTF/OTF only, files named =Family-Style.ext=,
+  plus the family's license.
+- =fonts.tsv= :: one row per family: family, role (code, prose,
+  display, fun, icons, cjk), license, homepage.
+- =justchokingaround/fonts-private= :: the non-free ones (Comic Code,
+  SF Mono, Blender Pro, ...), same layout, cloned next to this repo as
+  =~/dev/fonts-private=. Private because they can't be redistributed.
+- =candidates.tsv= :: where every font came from (release zip, raw file,
+  or a local dir) and which files to take; used only when adding fonts.
+- =staging/= :: gitignored scratch space for candidates (see below).
+
+No Nerd Font patched copies: plain fonts keep their real names
+("Martian Mono", not "MartianMono Nerd Font") and are a tenth of the
+size. Icons come from *Symbols Nerd Font Mono* as a fallback font (Emacs:
+=choky-nerd-icons-fontset=; ghostty and most terminals fall back on
+their own).
+
+* Everyday use
+
+#+begin_src sh
+bin/fonts install             # make the collection available on this machine
+bin/fonts list                # what's in it (family, role, license, repo)
+bin/fonts status              # which families fontconfig actually sees
+bin/fonts share "Lyth Mono"   # -> ~/Downloads/Lyth-Mono.zip (with license), to send someone
+bin/fonts uninstall           # undo install
+#+end_src
+
+=install= symlinks =fonts/= to =~/.local/share/fonts/choky= (and the
+private repo to =choky-private=), so a =git pull= is all it takes to get
+new fonts later (plus =fc-cache -f=, which =install= runs). On macOS it
+copies into =~/Library/Fonts/choky*= instead (CoreText doesn't reliably
+follow symlinks), so rerun =install= after a pull there.
+
+New machine: =~/.emacs.d/setup.sh fonts= clones both repos and runs
+=install=. Without access to the private repo the free half still works.
+
+In Emacs: =SPC y f= -> code/prose font lists the collection, each name in
+its own font, previewing live; =SPC y f= -> browse fonts shows every
+font in a sample (keys in the buffer header).
+
+* Adding fonts
+
+Three steps. Nothing touches the collection until the last one.
+
+1. *Stage*: =bin/fonts stage= downloads everything in =candidates.tsv=
+   into =staging/= and makes it visible as fonts (as
+   =~/.local/share/fonts/choky-staging=). =bin/fonts stage "Lilex"= for
+   just one. To try a new font, add a row to =candidates.tsv= first.
+2. *Pick*: in Emacs, =SPC y f= -> browse fonts (=M-x choky-fonts-specimen=).
+   While anything is staged it shows the candidates:
+   - =k= keep, =x= drop, =u= unmark (saved as you go, so you can stop
+     and come back)
+   - =RET= / =v= put the font on the frame as code / prose font to see
+     it on real text, =r= takes it back off
+   - =+= / =-= sample size, =n= / =p= next / previous
+   Candidates are also offered in the =SPC y f= font prompts meanwhile.
+3. *Finish*: =!= in that buffer (same as =bin/fonts promote=):
+   - kept candidates are copied into =fonts/=, or into the private repo
+     when the license is proprietary/unknown/non-commercial; split per
+     family, files renamed =Family-Style.ext=, rows added to =fonts.tsv=
+   - =staging/= is cleared (unmarked and dropped candidates are simply
+     forgotten; the download cache stays, so re-staging is fast)
+   - =install= runs, so the new fonts are live right away
+   Then commit both repos:
+   #+begin_src sh
+   cd ~/dev/fonts && git add fonts fonts.tsv && git commit -m "Add Lilex" && git push
+   cd ~/dev/fonts-private && git add fonts fonts.tsv && git commit -m "Add ..." && git push
+   #+end_src
+
+Changed your mind halfway: =bin/fonts unstage= clears staging without
+promoting anything.
+
+A candidate's =rename= column rewrites the family name inside its font
+files (fonttools) when it's staged, so odd names are fixed once and for
+all: =ComicCodeLigatures= -> =Comic Code=, =Liga SFMono Nerd Font= ->
+=SF Mono=. Configs that used the old name (foot's =ComicCodeLigatures=)
+need the new one.
+
+* Removing a font
+
+=git rm -r "fonts/<Family>"=, delete its row in =fonts.tsv=, commit,
+=bin/fonts install= (and pull + install on the other machines).
