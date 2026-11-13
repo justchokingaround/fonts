@@ -55,12 +55,24 @@ do_install() {
     fi
     say "$name -> $FONTDIR/$name ($(ls "$repo/fonts" | wc -l | tr -d ' ') families)"
   done
+  # Fallback rules (fontconfig/*.conf): which fonts fill in glyphs a
+  # font lacks.  Linux only; macOS apps don't use fontconfig.
+  if [ -z "$MAC" ]; then
+    local conf cdir="${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d"
+    mkdir -p "$cdir"
+    for conf in "$ROOT"/fontconfig/*.conf; do
+      [ -e "$conf" ] && ln -sfn "$conf" "$cdir/$(basename "$conf")"
+    done
+  fi
   [ -d "$PRIVATE/fonts" ] || warn "no $PRIVATE: private fonts skipped (gh repo clone justchokingaround/fonts-private $PRIVATE)"
   refresh_cache
 }
 
 do_uninstall() {
   rm -rf "$FONTDIR/choky" "$FONTDIR/choky-private" "$FONTDIR/choky-staging"
+  for conf in "$ROOT"/fontconfig/*.conf; do
+    rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d/$(basename "$conf")"
+  done
   refresh_cache
   say "removed"
 }

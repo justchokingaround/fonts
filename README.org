@@ -40,6 +40,19 @@ new fonts later (plus =fc-cache -f=, which =install= runs). On macOS it
 copies into =~/Library/Fonts/choky*= instead (CoreText doesn't reliably
 follow symlinks), so rerun =install= after a pull there.
 
+=install= also links =fontconfig/50-choky-fallback.conf= into
+=~/.config/fontconfig/conf.d= (Linux): the fonts that fill in glyphs a
+font lacks (Noto Symbols, Nerd symbols, Noto Color Emoji, Source Han Sans
+JP for Japanese). Without it fontconfig grabs whatever has the glyph,
+e.g. Japanese in umeboshi. Emacs does its own fallback, set to the same
+chain in =~/.emacs.d/modules/01-fonts.el= (=choky-fonts-fallbacks=).
+
+*Boxes instead of text after removing fonts* (or a package like
+=ttf-*-nerd=): programs started before keep their old font list, which
+points at the deleted files. Restart them; logging out and back in
+catches all (niri, DMS, browsers). Which ones are stale:
+=grep -l 'ttf.*(deleted)\|otf.*(deleted)' /proc/*/maps=.
+
 New machine: =~/.emacs.d/setup.sh fonts= clones both repos and runs
 =install=. Without access to the private repo the free half still works.
 
