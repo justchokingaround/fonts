@@ -10,12 +10,14 @@
 #            names like "ComicCodeLigatures")
 #   home     homepage for fonts.tsv (optional; default: the first https source)
 # `~` in local: is $HOME.  Kept fonts move to fonts/ with `fonts promote`.
-Aporetic	code	OFL-1.1	local:/usr/share/fonts/TTF	aporetic-*			https://github.com/protesilaos/aporetic
-Iosevka	code	OFL-1.1	local:/usr/share/fonts/TTF	Iosevka-* IosevkaEtoile-*			https://github.com/be5invis/Iosevka
-Ioskeley Mono	code	OFL-1.1	https://github.com/ahatem/IoskeleyMono/releases/download/v2.2.0/IoskeleyMono.zip	*.ttf	*nhinted*
+# Fonts that came from a local folder (paid ones, system packages) now
+# point at their folder in the collection: it is the only copy left.
+Aporetic	code	OFL-1.1	local:~/dev/fonts/fonts	Aporetic*/*			https://github.com/protesilaos/aporetic
+Iosevka	code	OFL-1.1	local:~/dev/fonts/fonts	Iosevka/* Iosevka?Etoile/*			https://github.com/be5invis/Iosevka
+Ioskeley Mono	code	OFL-1.1	https://github.com/ahatem/IoskeleyMono/releases/download/v2.2.0/IoskeleyMono.zip	*IoskeleyMono-Regular.ttf *IoskeleyMono-Italic.ttf *IoskeleyMono-Semibold.ttf *IoskeleyMono-SemiboldItalic.ttf *IoskeleyMono-Bold.ttf *IoskeleyMono-BoldItalic.ttf	*nhinted*
 Zenbones Mono	code	OFL-1.1	https://github.com/zenbones-theme/zenbones-mono/releases/download/v2.500/Zenbones-Mono-TTF.zip	*.ttf
 Lyth Mono	code	OFL-1.1	https://github.com/why-trv/LythMono/releases/download/v0.10.0/LythMono.zip	*.ttf *.otf	*nhinted* *OTF/* *WOFF*
-Nordwand Mono	code	MIT	https://github.com/tywr/Nordwand-Mono/releases/download/1.5.3/NordwandMono-TTF.zip	*.ttf
+Nordwand Mono	code	OFL-1.1	https://github.com/tywr/Nordwand-Mono/releases/download/1.5.3/NordwandMono-TTF.zip	*.ttf
 Recursive	code	OFL-1.1	https://github.com/arrowtype/recursive/releases/download/v1.085/ArrowType-Recursive-1.085.zip	*Recursive_Code/RecMonoLinear/*.ttf *Recursive_Code/RecMonoCasual/*.ttf *Recursive_Code/RecMonoDuotone/*.ttf
 Comic Mono	code	MIT	https://raw.githubusercontent.com/dtinth/comic-mono-font/master/ComicMono.ttf https://raw.githubusercontent.com/dtinth/comic-mono-font/master/ComicMono-Bold.ttf	*.ttf
 Comic Shanns Mono	code	MIT	https://github.com/jesusmgg/comic-shanns-mono/releases/download/v1.3.0/comic-shanns-mono-v1.3.0.zip	*.ttf *.otf	*Nerd*
@@ -30,24 +32,21 @@ JetBrains Mono	code	OFL-1.1	https://github.com/JetBrains/JetBrainsMono/releases/
 IBM Plex Mono	code	OFL-1.1	https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Italic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Medium.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-MediumItalic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-SemiBold.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-SemiBoldItalic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Bold.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-BoldItalic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Light.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-LightItalic.ttf	*.ttf
 DM Mono	code	OFL-1.1	https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-Italic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-Medium.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-MediumItalic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-Light.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/dmmono/DMMono-LightItalic.ttf	*.ttf
 Fira Code	code	OFL-1.1	https://raw.githubusercontent.com/google/fonts/main/ofl/firacode/FiraCode%5Bwght%5D.ttf	*.ttf
-Roboto Mono	code	Apache-2.0	local:/usr/share/fonts/TTF	RobotoMono*			https://fonts.google.com/specimen/Roboto+Mono
+Roboto Mono	code	OFL-1.1	local:~/dev/fonts/fonts	Roboto?Mono/*			https://fonts.google.com/specimen/Roboto+Mono
 Hermit	code	OFL-1.1	https://pcaro.es/d/otf-hermit-2.0.tar.gz	*.otf
-Share Tech Mono	display	OFL-1.1	local:~/.local/share/fonts	ShareTechMono-*			https://fonts.google.com/specimen/Share+Tech+Mono
+Share Tech Mono	display	OFL-1.1	local:~/dev/fonts/fonts	Share?Tech?Mono/*			https://fonts.google.com/specimen/Share+Tech+Mono
 Tiny5 Mono	display	OFL-1.1	https://raw.githubusercontent.com/Gissio/font_Tiny5Mono/HEAD/fonts/otf/Tiny5Mono-Regular.otf https://raw.githubusercontent.com/Gissio/font_Tiny5Mono/HEAD/fonts/otf/Tiny5Mono-Bold.otf https://raw.githubusercontent.com/Gissio/font_Tiny5Mono/HEAD/fonts/otf/Tiny5Mono-Italic.otf https://raw.githubusercontent.com/Gissio/font_Tiny5Mono/HEAD/fonts/otf/Tiny5Mono-BoldItalic.otf	*.otf
 Cozette	display	MIT	https://github.com/the-moonwitch/Cozette/releases/download/v.1.30.0/CozetteVector.ttf	*.ttf		Cozette
 Monocraft	fun	OFL-1.1	https://github.com/IdreesInc/Monocraft/releases/download/v4.2.1/Monocraft-ttf.zip	*.ttf	*Black* *Light*
 Press Start 2P	fun	OFL-1.1	https://github.com/codeman38/PressStart2P/releases/download/2.14/PressStart2P-2.14.zip	*.ttf
-TempleOS	fun	unknown	local:~/.local/share/fonts	templeos_font.ttf			https://github.com/rendello/templeos_font
+TempleOS	fun	unknown	local:~/dev/fonts-private/fonts	TempleOS/*			https://github.com/rendello/templeos_font
 xkcd Script	fun	CC-BY-NC-3.0	https://github.com/ipython/xkcd-font/releases/download/v2026.2/xkcd-script.ttf	*.ttf
-Shantell Sans	prose	OFL-1.1	https://github.com/arrowtype/shantell-sans/releases/download/1.011/Shantell_Sans_1.011.zip	*Desktop/Static/Shantell_Sans-Normal-*.otf
-Urbanist	prose	OFL-1.1	local:/usr/share/fonts/otf-urbanist	*.otf			https://github.com/coreyhu/Urbanist
+Shantell Sans	prose	OFL-1.1	https://github.com/arrowtype/shantell-sans/releases/download/1.011/Shantell_Sans_1.011.zip	*Desktop/Static/Shantell_Sans-Normal-*.otf		Shantell Sans
+Urbanist	prose	OFL-1.1	local:~/dev/fonts/fonts	Urbanist/*			https://github.com/coreyhu/Urbanist
 Illusion	cjk	Apache-2.0	https://github.com/tomonic-x/Illusion/releases/download/v0.2.5/Illusion-0.2.5.zip	*.ttc *.ttf
-Symbols Nerd Font Mono	icons	MIT	local:~/.local/share/fonts	NFM.ttf			https://github.com/ryanoasis/nerd-fonts
-Comic Code	code	proprietary	local:~/.local/share/fonts	ComicCodeLigatures-*		Comic Code	https://tosche.net/fonts/comic-code
-SF Mono	code	proprietary	local:~/.local/share/fonts	LigaSFMonoNerdFont-*		SF Mono	https://github.com/shaunsingh/SFMono-Nerd-Font-Ligaturized
-NK57 Monospace	code	proprietary	local:~/.local/share/fonts	NK57*			https://typodermicfonts.com/nk57-monospace/
-Code Saver	code	proprietary	local:~/.local/share/fonts	CodeSaver-*
-Blender Pro	display	proprietary	local:~/.local/share/fonts/blender-pro	Blender?Pro?*.ttf
-EmScript	display	proprietary	local:~/.local/share/fonts	emscript-*		EmScript
-Google Sans	prose	proprietary	local:~/.local/share/fonts	GoogleSans*			https://fonts.google.com/specimen/Google+Sans
-umeboshi	cjk	proprietary	local:~/.local/share/fonts	umeboshi_.ttf
+Symbols Nerd Font Mono	icons	MIT	local:~/dev/fonts/fonts	Symbols?Nerd?Font?Mono/*			https://github.com/ryanoasis/nerd-fonts
+Comic Code	code	proprietary	local:~/dev/fonts-private/fonts	Comic?Code/*			https://tosche.net/fonts/comic-code
+SF Mono	code	proprietary	local:~/dev/fonts-private/fonts	SF?Mono/*			https://github.com/shaunsingh/SFMono-Nerd-Font-Ligaturized
+NK57 Monospace	code	proprietary	local:~/dev/fonts-private/fonts	NK57?Monospace/*			https://typodermicfonts.com/nk57-monospace/
+Blender Pro	display	proprietary	local:~/dev/fonts-private/fonts	Blender?Pro/*
+umeboshi	cjk	proprietary	local:~/dev/fonts-private/fonts	umeboshi/*
