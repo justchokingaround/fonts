@@ -51,3 +51,4 @@ SF Mono	code	proprietary	local:~/dev/fonts-private/fonts	SF?Mono/*			https://git
 NK57 Monospace	code	proprietary	local:~/dev/fonts-private/fonts	NK57?Monospace/*			https://typodermicfonts.com/nk57-monospace/
 Blender Pro	display	proprietary	local:~/dev/fonts-private/fonts	Blender?Pro/*
 umeboshi	cjk	proprietary	local:~/dev/fonts-private/fonts	umeboshi/*
+Code Saver	code	proprietary	https://dl.dafont.com/dl/?f=code_saver	*.otf			https://dharmatype.com/code-saver
