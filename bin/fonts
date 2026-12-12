@@ -168,18 +168,20 @@ stage_one() {
       local:*)
         src="${src#local:}"; src="${src/#\~/$HOME}"
         [ -d "$src" ] || { warn "$name: no $src"; continue; }
-        take "$src" "$dest" "$inc" "$exc" ;;
-      *.zip|*.tar.gz|*.tgz)
-        file=$(fetch "$src") || { warn "$name: download failed: $src"; continue; }
-        tmp=$(mktemp -d)
-        case "$src" in
-          *.zip) unzip -qo "$file" -d "$tmp" ;;
-          *)     tar -xzf "$file" -C "$tmp" ;;
-        esac
-        take "$tmp" "$dest" "$inc" "$exc"
-        rm -rf "$tmp" ;;
+        take "$src" "$dest" "$inc" "$exc"
+        continue ;;
+    esac
+    file=$(fetch "$src") || { warn "$name: download failed: $src"; continue; }
+    # Unpack by content, not only by URL suffix: some hosts serve a zip
+    # from an extensionless link (dafont: /dl/?f=code_saver).
+    case "$(file -b "$file" 2>/dev/null)" in
+      Zip*)
+        tmp=$(mktemp -d); unzip -qo "$file" -d "$tmp"
+        take "$tmp" "$dest" "$inc" "$exc"; rm -rf "$tmp" ;;
+      *gzip*|*tar*)
+        tmp=$(mktemp -d); tar -xaf "$file" -C "$tmp"
+        take "$tmp" "$dest" "$inc" "$exc"; rm -rf "$tmp" ;;
       *)
-        file=$(fetch "$src") || { warn "$name: download failed: $src"; continue; }
         cp "$file" "$dest/$(basename "${src%%\?*}" | sed 's/%5B/[/g; s/%5D/]/g')" ;;
     esac
   done
